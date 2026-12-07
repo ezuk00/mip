@@ -1,0 +1,15 @@
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+*.zip
+*.tar
+*.tar.gz
+results/segmentation/STMF_v5/test/overlays/
+results/demo_inference/*/b_temporal_memory/

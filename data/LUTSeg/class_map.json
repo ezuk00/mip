@@ -1,0 +1,9 @@
+{
+  "background": 0,
+  "Epithelial tissue": 1,
+  "Slough": 2,
+  "Granulation tissue": 3,
+  "Necrotic tissue": 4,
+  "Other": 5,
+  "ignore": 255
+}

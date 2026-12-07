@@ -1,0 +1,3 @@
+method,expected_dice,actual_dice,difference,pass
+A_baseline,0.7703903060738502,0.7703903060738501,1.1102230246251565e-16,True
+B_first_fixed,0.738648756160844,0.738648756160844,0.0,True

@@ -1,0 +1,28 @@
+{
+    "selected_method": "D_recent_fixed",
+    "algorithm": "Reliable Recent Temporal Memory Fusion",
+    "memory_selection": "recent",
+    "memory_update": "high_confidence_prediction_agreement",
+    "initial_memory": "T1_ground_truth",
+    "alpha": 0.5,
+    "confidence_threshold": 0.9,
+    "min_pixels": 100,
+    "feature_group": "encoder",
+    "feature_size": 256,
+    "image_size": 512,
+    "C": 0.1,
+    "segmentation_threshold": 0.5,
+    "seed": 42,
+    "registration": false,
+    "query_ground_truth_used_for_inference": false,
+    "selection_basis": "validation",
+    "test_status": "pending_exploratory_evaluation",
+    "validation_results": {
+        "dice": 0.8055525532627955,
+        "clean_dice": 0.822194262488189,
+        "clean_ratio_mae": 1.9155747169439306,
+        "ratio_mae": 3.6473437620306526,
+        "change_mae": 3.1730049169968635,
+        "direction_accuracy": 0.875
+    }
+}

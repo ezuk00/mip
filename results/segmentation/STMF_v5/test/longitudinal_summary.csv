@@ -1,0 +1,7 @@
+method,change_absolute_error,direction_correct
+A_baseline,2.636844368945588,0.82
+B_first_fixed,3.6603149439142952,0.86
+C_first_adaptive,2.6569571986398772,0.82
+D_recent_fixed,3.164412606485014,0.72
+E_selective_fixed,3.6844363937922444,0.86
+F_STMF,2.6860443806876892,0.82

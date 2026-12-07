@@ -1,0 +1,7 @@
+
+Python: 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]
+PyTorch: 2.5.1+cu121
+Torchvision: 0.20.1+cu121
+CUDA: 12.1
+CUDA available: True
+GPU: NVIDIA TITAN Xp
