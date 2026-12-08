@@ -13,3 +13,4 @@ venv/
 *.tar.gz
 results/segmentation/STMF_v5/test/overlays/
 results/demo_inference/*/b_temporal_memory/
+patient_records/

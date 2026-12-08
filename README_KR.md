@@ -21,18 +21,31 @@ Mac용 스크립트는 Mac에 맞는 PyTorch 패키지를 설치합니다. Windo
 
 ## 화면 구성
 
-- 통합 상처 분석: A Recent Fixed와 B STMF Selective 결과를 함께 표시합니다.
-- 장기 추적 분석: T01 GT와 후속 방문의 상처 비율 및 조직 구성을 비교합니다.
-- Temporal Memory: 실제 참조한 이전 방문을 화살표로 표시합니다.
-- 연구 결과: 비교 모델 및 사전 계산 평가 지표를 확인합니다.
+- 통합 상처 분석: 사진 업로드, 상처·조직 분석, 이전 사진 및 비율 비교를 제공합니다.
+- 장기 추적 분석: 등록 날짜별 상처 비율과 조직 구성 변화를 보여 줍니다.
 
-일반 분석 화면의 모델은 A Recent Fixed와 B STMF Selective로 고정되어 있습니다. 통합 분석을 실행하면 A는 저장된 Patient_20 T01 GT Memory에서 시작하고, B는 LUTSeg Patient_20 T01의 GT wound/tissue mask로 Memory를 새로 초기화한 뒤 방문 순서대로 계산합니다. 각 통합 실행은 이전에 저장된 B Memory를 다시 쓰지 않도록 별도 실행 ID를 사용합니다.
+## 개인 상처 사진을 사용하는 로컬 모드
+
+`run_app.bat`(Windows) 또는 `run_app_mac.command`(Mac)으로 실행하면 로컬 환자 모드가 켜집니다. 통합 상처 분석에서 사용자 ID를 입력해 기존 기록을 불러오거나 새 ID로 등록한 다음, JPG/JPEG/PNG 사진을 올리고 분석을 시작합니다. 사진, 마스크, 분석 결과, 환자별 A/B Memory는 프로젝트 폴더의 `patient_records/`에 저장되며 앱을 다시 실행해도 남습니다.
+
+일반 사용자 화면에서는 ID와 사진만 입력합니다. GT 파일이나 모델 선택은 표시하지 않으며, 사진을 기준으로 상처 영역과 조직 구성을 분석합니다. Windows/Mac 로컬 모드에서는 이전 사진, 비율, 변화 그래프가 이 컴퓨터에 저장됩니다.
+
+## 웹 시연 모드 및 샘플 데이터
+
+`MIP_STORAGE_MODE=local` 없이 실행되는 웹 모드는 실제 이미지 업로드와 분석을 지원합니다. 웹에서 등록한 사진과 방문 기록은 현재 브라우저 세션의 메모리에만 있으며, 앱 재시작이나 세션 종료 후 유지되지 않습니다. 여러 사용자의 기록을 장기간 보관해야 한다면 외부 데이터베이스를 연결해야 합니다. 수업 시연용 이미지는 `sample_data_for_demo.zip`을 사용하세요. 이 예시는 공개 LUTSeg CC BY 4.0 데이터셋에서 가져왔으며 출처 표기를 유지해야 합니다.
+
+
+ID는 입력만으로 조회되며 PIN이나 별도 인증은 설정하지 않습니다. 따라서 앱과 파일에 접근할 수 있는 사람은 해당 ID의 기록을 볼 수 있으니 신뢰하는 개인 컴퓨터에서만 사용하세요. `patient_records/`는 GitHub에 올라가지 않도록 제외했습니다. 이 로컬 기록은 Cloud와 동기화되지 않으며, Streamlit Community Cloud의 파일 저장소는 영구 보관용으로 보장되지 않습니다.
+
+상처 비율은 사진 픽셀에서 계산한 영상 기반 비율이며, 실제 물리적 상처 면적이나 임상적 회복률을 뜻하지 않습니다.
+
+연구용 모델, GT 및 Temporal Memory 코드는 프로젝트에 유지되지만 일반 사용자 메뉴에는 노출하지 않습니다.
 
 ## 포함 내용
 
 - A 상처 분할 추론 코드와 체크포인트
 - B 조직 분할 및 환자별 Temporal Memory 추론 코드와 체크포인트
-- Patient_20 데모 이미지, 사전 계산 결과, 평가 자료
+- Patient_20 데모 이미지, 사전 계산 결과 및 연구 평가 자료
 - LUTSeg 데이터의 이미지, wound mask 및 tissue mask
 - Windows CPU 및 Mac 실행 환경 설정과 실행 스크립트
 
@@ -47,7 +60,7 @@ https://huggingface.co/datasets/ksanchez84/LUTSeg
 
 ## 팀원과 공유하기
 
-웹 링크로 함께 사용하려면 이 폴더를 private GitHub repository에 올리고 Streamlit Community Cloud에 연결합니다. Streamlit 앱도 private으로 설정한 뒤, 팀원과 교수님의 이메일을 viewer로 초대합니다. 초대받은 사람은 브라우저에서 앱 링크로 접속할 수 있습니다.
+사전 등록된 연구용 데모를 팀과 공유하려면 private GitHub repository와 Streamlit Community Cloud를 사용할 수 있습니다. 개인 상처 사진 모드는 로컬에서만 사용하고, 그 기록은 Cloud 링크와 공유되지 않습니다. Cloud의 로컬 파일 저장소는 영구 보관용으로 보장되지 않습니다.
 
 코드를 수정한 뒤 GitHub에 commit/push하면 Cloud 앱이 자동으로 업데이트됩니다. `B_final_package/models`의 모델 파일은 GitHub 100 MiB 단일 파일 제한 때문에 Git LFS로 관리합니다. 앱을 처음 배포할 때 Python 3.12를 선택하고 `B_final_package/app.py`를 entrypoint로 지정하세요.
 

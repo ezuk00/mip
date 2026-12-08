@@ -2,6 +2,7 @@ import sys
 import json
 import warnings
 import uuid
+import os
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
@@ -19,6 +20,16 @@ ROOT = Path(__file__).resolve().parents[1]
 B_ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.append(str(ROOT))
+
+from patient_portal import render_cloud_longitudinal, render_cloud_portal
+
+LOCAL_STORAGE = os.environ.get("MIP_STORAGE_MODE", "").strip().lower() == "local"
+if LOCAL_STORAGE:
+    from patient_portal import (
+        render_patient_longitudinal,
+        render_patient_portal,
+    )
+    st.session_state["mip_local_storage"] = True
 
 SEG = ROOT / "results" / "segmentation" / "STMF_v5" / "test"
 DEMO_ROOT = ROOT / "results" / "demo_inference"
@@ -62,7 +73,9 @@ METHOD_DESC = {
 st.markdown("""<style>
 /* ---------- page ---------- */
 .stApp{background:#fbfbfc;}
-.block-container{padding-top:1.25rem;max-width:1600px;}
+.block-container{padding-top:3.75rem;max-width:1600px;}
+.wm-brand{font-size:1.32rem;font-weight:720;letter-spacing:-.025em;color:#fff;margin:.35rem 0 .2rem;}
+.wm-local-note{font-size:.76rem;color:#aeb9c5;line-height:1.5;margin-top:.6rem;}
 
 /* ---------- white cards (st.container(key="card_...")) ---------- */
 [class*="st-key-card_"]{
@@ -515,6 +528,10 @@ def render_visit_result_cards():
 
 
 def page_integrated():
+    if LOCAL_STORAGE and render_patient_portal(ROOT):
+        return
+    if not LOCAL_STORAGE and render_cloud_portal(ROOT):
+        return
     st.header("통합 상처 분석")
     st.caption("A Recent Fixed의 상처 예측을 B STMF Selective에 전달해 한 번에 분석합니다.")
     st.caption(f"{PATIENT} · T{visit:02d} · T01 GT Memory에서 방문 순서대로 분석")
@@ -539,7 +556,7 @@ def page_integrated():
     if result is None:
         wound_mask, is_live = get_mask(A_METHOD, visit)
         if wound_mask is None:
-            st.warning("이 방문의 A 결과가 없습니다. 연구 결과 메뉴에서 사전 계산 결과를 확인하거나 분석을 실행해 주세요.")
+            st.warning("이 방문의 A 결과가 아직 없습니다. 통합 분석 또는 장기 추적 분석을 실행해 주세요.")
             return
         st.caption("상처 영역은 사전 계산된 Recent Fixed 결과입니다. 통합 실행을 누르면 A와 B 모델을 T01 GT Memory에서 순서대로 실행합니다.")
         rgb = load_rgb(PATIENT, visit)
@@ -581,8 +598,12 @@ def tissue_history_rows():
 
 
 def page_longitudinal():
+    if LOCAL_STORAGE and render_patient_longitudinal(ROOT):
+        return
+    if not LOCAL_STORAGE and render_cloud_longitudinal(ROOT):
+        return
     st.header("장기 추적 분석")
-    st.caption("최초 방문 GT 기준 상처 영역 비율과 방문별 조직 구성 변화를 함께 비교합니다.")
+    st.caption("방문별 사진과 상처·조직 변화를 시간 순서대로 확인합니다.")
     if st.button("전체 방문 순차 분석", icon=":material/timeline:"):
         progress = st.progress(0.0, text="A와 B의 T01 GT Memory를 초기화합니다...")
         try:
@@ -760,23 +781,23 @@ memory_page = st.Page(page_memory, title="Temporal Memory",
                       icon=":material/storage:")
 research_page = st.Page(page_research, title="연구 결과",
                         icon=":material/analytics:")
-pages = [integrated_page, longitudinal_page, memory_page, research_page]
+pages = [integrated_page, longitudinal_page]
 current_page = st.navigation(pages, position="hidden")
 
-st.sidebar.markdown("## Wound Monitoring")
-st.sidebar.caption("Patient-Adaptive System")
+st.sidebar.markdown("<div class='wm-brand'>Wound Monitoring</div>", unsafe_allow_html=True)
+st.sidebar.caption("상처 사진과 방문별 변화 기록")
 st.sidebar.divider()
 for page in pages:
     st.sidebar.page_link(page, label=page.title, icon=page.icon, width="stretch")
 st.sidebar.divider()
-st.sidebar.selectbox("환자 선택", PATIENTS,
-                     index=PATIENTS.index(PATIENT), key="patient_id")
-visit = st.sidebar.selectbox("방문 선택", visits,
-                              format_func=lambda value: f"T{value:02d}")
-if st.sidebar.button("통합 분석 실행", type="primary", icon=":material/play_arrow:",
-                     width="stretch"):
-    st.session_state["_run_integrated_requested"] = True
-    if current_page.title != integrated_page.title:
-        st.switch_page(integrated_page)
-st.sidebar.caption("최종 적용 모델: A Recent Fixed + B STMF Selective")
+if LOCAL_STORAGE:
+    st.sidebar.markdown(
+        "<div class='wm-local-note'>로컬 저장 · 기록은 이 컴퓨터에만 저장됩니다.<br>개인 컴퓨터에서 사용해 주세요.</div>",
+        unsafe_allow_html=True,
+    )
+else:
+    st.sidebar.markdown(
+        "<div class='wm-local-note'>웹 시연 모드 · 업로드와 기록은 현재 브라우저 세션에서만 유지됩니다.</div>",
+        unsafe_allow_html=True,
+    )
 current_page.run()
